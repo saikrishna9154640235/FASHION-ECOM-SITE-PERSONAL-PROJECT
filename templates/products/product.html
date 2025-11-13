@@ -1,0 +1,221 @@
+{% extends "base/base.html" %} {% load static %} {% block start %}
+
+<section class="section-content py-5 bg-light">
+  <div class="container" style="max-width: 1200px">
+    <div class="row align-items-start g-5">
+      <!-- LEFT: IMAGE GALLERY -->
+      <div class="col-md-6">
+        <!-- Main Image -->
+        <div class="mb-3 text-center">
+          <img
+            src="/media/{{ product.images.first.image }}"
+            class="img-fluid rounded shadow-sm zoom-image"
+            id="main-image"
+            style="height: 420px; object-fit: contain; cursor: zoom-in"
+          />
+        </div>
+        <!-- Thumbnails -->
+        <div class="d-flex gap-2 flex-wrap justify-content-center">
+          {% for image in product.images.all %}
+          <img
+            src="/media/{{ image.image }}"
+            class="img-thumbnail rounded-3 hover-thumb"
+            style="
+              height: 75px;
+              width: 75px;
+              object-fit: cover;
+              cursor: pointer;
+            "
+            onclick="document.getElementById('main-image').src=this.src"
+          />
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- RIGHT: PRODUCT DETAILS -->
+      <div class="col-md-6">
+        <!-- Title -->
+        <h2 class="fw-bold text-dark mb-2">{{ product.product_name }}</h2>
+
+        <!-- Ratings -->
+        <div class="d-flex align-items-center mb-3">
+          <div class="text-warning me-2 stars-animate">
+            {% for i in "12345" %}
+            <i class="fas fa-star"></i>
+            {% endfor %}
+          </div>
+          <small class="text-muted ms-2">132 verified reviews</small>
+        </div>
+
+        <!-- Orders -->
+        <p class="text-success fw-semibold mb-1">
+          <i class="fa fa-clipboard-check me-1"></i> 154 orders completed
+        </p>
+
+        <!-- Price -->
+        <h2 class="fw-bold mt-3 text-gradient">
+          ₹{{ product.product_price }}
+          <small class="text-muted fs-6"></small>
+        </h2>
+
+        <!-- Description -->
+        <p class="my-3 text-secondary lh-lg">
+          {{ product.product_description }}
+        </p>
+
+        <!-- Extra Details -->
+        <ul class="list-unstyled small text-muted mb-4">
+          <li><strong>Model:</strong> Odsy-1000</li>
+          <li><strong>Color:</strong> Brown</li>
+          <li><strong>Delivery:</strong> Russia, USA, Europe</li>
+        </ul>
+
+        <!-- FORM -->
+        <form method="POST" action="{% url 'products:add_cart' product.uid %}">
+          {% csrf_token %}
+          <div class="row g-3">
+            <!-- Quantity -->
+            <div class="col-6">
+              <label class="form-label fw-semibold">Quantity</label>
+              <div class="input-group stylish-qty">
+                <button
+                  class="btn btn-outline-dark"
+                  type="button"
+                  id="qty-minus"
+                >
+                  −
+                </button>
+                <input
+                  type="text"
+                  name="quantity"
+                  class="form-control text-center fw-bold"
+                  id="qty-input"
+                  value="1"
+                  min="1"
+                  readonly
+                />
+                <button
+                  class="btn btn-outline-dark"
+                  type="button"
+                  id="qty-plus"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Sizes -->
+            {% if product.size_variant.all %}
+            <div class="col-6">
+              <label class="form-label fw-semibold">Select Size</label>
+              <div>
+                {% for size in product.size_variant.all %}
+                <div class="form-check form-check-inline">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="size"
+                    id="size_{{ forloop.counter }}"
+                    value="{{ size.size_name }}"
+                    {%
+                    if
+                    forloop.first
+                    %}checked{%
+                    endif
+                    %}
+                  />
+                  <label
+                    class="form-check-label badge rounded-pill bg-light border px-3 py-2"
+                    for="size_{{ forloop.counter }}"
+                  >
+                    {{ size.size_name }}
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Buttons -->
+          <div class="mt-5 d-flex gap-3">
+            <button type="submit" class="btn btn-primary px-4 btn-lg shadow-sm">
+              <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+            </button>
+            <a
+              href="#"
+              class="btn btn-warning px-4 btn-lg shadow-sm text-white"
+            >
+              <i class="fas fa-bolt me-1"></i> Buy Now
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Custom Styles -->
+<style>
+  .zoom-image:hover {
+    transform: scale(1.08);
+    transition: 0.4s ease;
+  }
+  .hover-thumb:hover {
+    transform: scale(1.1);
+    border: 2px solid #0d6efd;
+  }
+  .text-gradient {
+    background: linear-gradient(45deg, #007bff, #00c851);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stars-animate i {
+    animation: bounce 1s infinite alternate;
+  }
+  .stars-animate i:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .stars-animate i:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .stars-animate i:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .stars-animate i:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes bounce {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+
+  .stylish-qty button {
+    font-weight: bold;
+    font-size: 18px;
+  }
+</style>
+
+<!-- Quantity Script -->
+<script>
+  const qtyInput = document.getElementById("qty-input");
+  const btnPlus = document.getElementById("qty-plus");
+  const btnMinus = document.getElementById("qty-minus");
+
+  btnPlus.addEventListener("click", () => {
+    let value = parseInt(qtyInput.value) || 1;
+    qtyInput.value = value + 1;
+  });
+
+  btnMinus.addEventListener("click", () => {
+    let value = parseInt(qtyInput.value) || 1;
+    if (value > 1) qtyInput.value = value - 1;
+  });
+</script>
+
+{% endblock %}

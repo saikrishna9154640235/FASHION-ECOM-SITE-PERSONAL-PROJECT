@@ -1,0 +1,200 @@
+{% extends "base/base.html" %} {% block start %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cart Products</title>
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f5f5f5;
+        margin: 0;
+        padding-top: 30px;
+      }
+
+      .cart-table th,
+      .cart-table td {
+        vertical-align: middle;
+        text-align: center;
+      }
+
+      .cart-table img {
+        max-width: 100px;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      .coupon-container {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin-top: 30px;
+      }
+
+      h1,
+      h2 {
+        color: #333;
+      }
+
+      form {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+      }
+
+      input[type="text"] {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+        width: 200px;
+      }
+
+      button[type="submit"] {
+        padding: 10px 20px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-left: 10px;
+      }
+
+      button[type="submit"]:hover {
+        background-color: #45a049;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1 class="text-center mb-4">🛒 Your Cart</h1>
+
+      {% if not cart or not cart.cart_items.all %}
+      <div class="alert alert-info text-center">
+        <h3>Your cart is empty!</h3>
+        <a href="{% url 'products:index' %}" class="btn btn-primary"
+          >Continue Shopping</a
+        >
+      </div>
+      {% else %}
+      <div class="table-responsive">
+        <table class="table table-bordered cart-table">
+          <thead class="thead-dark">
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Line Total</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart.cart_items.all %}
+            <tr>
+              <td>
+                <img
+                  src="/media/{{ item.product.images.first.image }}"
+                  alt="{{ item.product.product_name }}"
+                />
+              </td>
+              <td>{{ item.product.product_name }}</td>
+              <td>₹ {{ item.product.product_price }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹ {{ item.line_total }}</td>
+              <td>
+                <a
+                  href="{% url 'products:cart_items_remove' item.uid %}"
+                  class="btn btn-danger btn-sm"
+                >
+                  Remove
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center mt-4">
+        <h2>Cart Summary</h2>
+        <p><strong>Total Price:</strong> ₹ {{ total_price }}</p>
+
+        {% if razorpay_available and payment %}
+        <button id="rzp-button1" class="btn btn-success btn-lg">
+          <i class="fas fa-money-bill"></i> Pay ₹{{ total_price }} with Razorpay
+        </button>
+        {% else %}
+        <button class="btn btn-secondary btn-lg" disabled>
+          <i class="fas fa-money-bill"></i> Payment Currently Unavailable
+        </button>
+        {% if razorpay_error %}
+        <p class="text-danger mt-2">Error: {{ razorpay_error }}</p>
+        {% endif %} {% endif %}
+      </div>
+
+      <div class="coupon-container mt-4">
+        {% include "base/alert.html" %}
+        <h2>🎟️ Apply Coupon</h2>
+        <form method="post">
+          {% csrf_token %}
+          <input
+            type="text"
+            id="couponCode"
+            name="coupon"
+            placeholder="Enter your coupon code..."
+          />
+          <button type="submit">Apply</button>
+        </form>
+
+        {% if cart.coupon %}
+        <p class="mt-3">
+          Applied Coupon:
+          <strong>{{ cart.coupon.coupon_code }}</strong>
+          <a
+            href="{% url 'products:remove_cart_coupon' cart.coupon.uid %}"
+            class="btn btn-outline-danger btn-sm ml-2"
+            >Remove</a
+          >
+        </p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Razorpay Checkout - Only load if available -->
+    {% if razorpay_available and payment %}
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+      var options = {
+        key: "{{ razorpay_key }}",
+        amount: parseInt("{{ payment.amount }}"),
+        currency: "INR",
+        name: "My Shop",
+        description: "Order Payment for ₹{{ total_price }}",
+        order_id: "{{ payment.id }}",
+        handler: function (response) {
+          window.location.href =
+            "/success/?payment_id=" + response.razorpay_payment_id;
+        },
+        theme: { color: "#3399cc" },
+      };
+
+      var rzp1 = new Razorpay(options);
+      document.getElementById("rzp-button1").onclick = function (e) {
+        rzp1.open();
+        e.preventDefault();
+      };
+    </script>
+    {% endif %}
+  </body>
+</html>
+{% endblock %}

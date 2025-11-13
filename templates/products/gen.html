@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AI Product Assistant</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      form {
+        margin-bottom: 20px;
+      }
+      input[type="text"] {
+        width: 60%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 6px;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .answer {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>AI Product Assistant</h2>
+
+    <form method="post" action="{% url 'products:genai' %}">
+      {% csrf_token %}
+      <input
+        type="text"
+        name="ai"
+        placeholder="Ask me about product features, specifications, or usage..."
+        required
+      />
+      <button type="submit">Ask AI</button>
+    </form>
+
+    {% if productdetails %}
+    <div class="answer">
+      <h3>AI Response:</h3>
+      <p>{{ productdetails }}</p>
+    </div>
+    {% endif %}
+  </body>
+</html>

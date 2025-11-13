@@ -1,0 +1,126 @@
+{% extends "base/base.html" %} {% block start %}
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    font-family: "Inter", sans-serif;
+  }
+
+  .login-section {
+    margin-top: 120px; /* keeps card below navbar */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: calc(100vh - 120px);
+  }
+
+  .login-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 40px;
+    width: 380px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+    animation: fadeUp 0.8s ease;
+    color: #fff;
+  }
+
+  .login-card h4 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .login-card input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 15px;
+  }
+
+  .login-card input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .login-card .options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .login-card .options a {
+    color: #43cea2;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .login-card .btn-primary {
+    width: 100%;
+    background: linear-gradient(90deg, #43cea2, #185a9d);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .login-card .btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(24, 90, 157, 0.5);
+  }
+
+  .login-card p {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  .login-card p a {
+    color: #43cea2;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @keyframes fadeUp {
+    from {
+      transform: translateY(50px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+
+<section class="login-section">
+  <div class="login-card">
+    <h4>Welcome Back</h4>
+    <form method="POST">
+      {% csrf_token %} {% include "base/alert.html" %}
+
+      <input name="email" placeholder="Email" type="email" required />
+      <input name="password" placeholder="Password" type="password" required />
+
+      <div class="options">
+        <label><input type="checkbox" checked /> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-primary">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="#">Sign up</a></p>
+  </div>
+</section>
+{% endblock %}

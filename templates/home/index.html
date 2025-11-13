@@ -1,0 +1,191 @@
+{% extends "base/base.html" %} {% block start %}
+
+<style>
+  /* --- GRID --- */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+  }
+
+  /* --- CARD --- */
+  .product-card {
+    position: relative;
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+  }
+
+  .product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+  }
+
+  /* --- IMAGE WRAP --- */
+  .product-card .img-wrap {
+    position: relative;
+    overflow: hidden;
+    background: #f8f8f8;
+  }
+
+  .product-card img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .product-card:hover img {
+    transform: scale(1.12);
+  }
+
+  /* --- BADGE --- */
+  .product-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #ff4757;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  /* --- WISHLIST ICON --- */
+  .wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .wishlist-btn:hover {
+    background: #ff4757;
+    color: #fff;
+  }
+
+  /* --- INFO --- */
+  .product-card .info-wrap {
+    padding: 18px;
+    text-align: center;
+  }
+
+  .product-card .title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #222;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+  }
+
+  .product-card .title:hover {
+    color: #007bff;
+  }
+
+  .product-card .price {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #007bff;
+    margin-bottom: 15px;
+  }
+
+  /* --- BUTTONS --- */
+  .btn-animated {
+    position: relative;
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .btn-animated::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    transition: left 0.4s;
+    z-index: -1;
+  }
+
+  .btn-animated:hover::before {
+    left: 0;
+  }
+
+  .btn-primary {
+    background: #007bff;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: #0056b3;
+  }
+
+  .btn-outline-dark:hover {
+    background: #333;
+    color: #fff;
+  }
+</style>
+
+<div class="container mt-5 pt-5">
+  <div class="product-grid">
+    {% for pro in products %}
+    <figure class="card product-card">
+      <div class="img-wrap">
+        <a href="{% url 'products:get_product' pro.slug %}">
+          <img
+            src="/media/{{ pro.images.first.image }}"
+            alt="{{ pro.product_name }}"
+          />
+        </a>
+        <span class="product-badge">New</span>
+        <div class="wishlist-btn">
+          <i class="fas fa-heart"></i>
+        </div>
+      </div>
+      <figcaption class="info-wrap">
+        <a href="{% url 'products:get_product' pro.slug %}" class="title"
+          >{{ pro.product_name }}</a
+        >
+        <div class="price">RS:{{ pro.product_price }}.00/ONLY</div>
+
+        <div class="d-flex justify-content-center gap-2">
+          <a
+            href="{% url 'products:get_product' pro.slug %}"
+            class="btn btn-sm btn-primary btn-animated"
+          >
+            <i class="fas fa-eye"></i> View
+          </a>
+          <a
+            href="{% url 'products:add_cart' pro.uid %}"
+            class="btn btn-sm btn-outline-dark btn-animated"
+          >
+            <i class="fas fa-shopping-cart"></i> Add
+          </a>
+        </div>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
